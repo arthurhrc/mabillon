@@ -1,0 +1,21 @@
+# Job para o workflow de CI da Kardec: assina um contrato e confere com ferramentas de fora.
+# Copie para dentro de "jobs:" em .github/workflows/ci.yml.
+  vistoria:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: true
+      - name: gera os PDFs
+        run: |
+          go run ./examples/signature
+          go run ./examples/tagged
+      - uses: arthurhrc/vistoria@main # troque pela tag quando houver uma
+        with:
+          promessas: |
+            signature.pdf: assinatura, texto, fontes
+            tagged.pdf: texto, fontes

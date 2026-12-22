@@ -2,7 +2,7 @@
 
 Confere, a cada PR, se os seus PDFs cumprem o que prometem.
 
-Você diz quais arquivos e o que cada um promete: assinatura válida, PDF/A, PDF/UA, texto, fontes embutidas. O Mabillon confere com ferramentas que não são as que geraram o arquivo. Quando a promessa não se sustenta, ela reprova e explica a causa.
+Você diz quais arquivos e o que cada um promete: assinatura válida, PDF/A, PDF/UA, texto, fontes embutidas. O Mabillon confere com ferramentas que não são as que geraram o arquivo. Quando a promessa não se sustenta, ele reprova e explica a causa.
 
 ```
 $ mabillon "exemplos/pdf/hash-duplo.pdf: assinatura" "exemplos/pdf/delimitadores.pdf: assinatura"

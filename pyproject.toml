@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "vistoria"
+name = "mabillon"
 version = "0.1.0"
 description = "Confere se um PDF cumpre o que promete: assinatura, PDF/A, PDF/UA, texto e fontes"
 readme = "README.md"
@@ -16,10 +16,10 @@ dependencies = ["pyhanko==0.38.2", "pypdf==7.4.2"]
 dev = ["pytest==9.2.0", "reportlab==5.2.0"]
 
 [project.scripts]
-vistoria = "vistoria.__main__:main"
+mabillon = "mabillon.__main__:main"
 
 [tool.setuptools]
-packages = ["vistoria"]
+packages = ["mabillon"]
 
 [tool.pytest.ini_options]
 testpaths = ["testes"]

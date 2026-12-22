@@ -199,7 +199,7 @@ def criar_assinante(chave, cert) -> SimpleSigner:
 
 def gerar(pasta: Path) -> None:
     pasta.mkdir(parents=True, exist_ok=True)
-    raiz = certificado("Raiz de teste da Vistoria")
+    raiz = certificado("Raiz de teste do Mabillon")
     assinante = criar_assinante(*certificado("Assinante de teste", raiz))
     base = montar(assinar=True)
     valido = assinar(base, assinante)

@@ -1,6 +1,6 @@
 # Job para o workflow de CI da Kardec: assina um contrato e confere com ferramentas de fora.
 # Copie para dentro de "jobs:" em .github/workflows/ci.yml.
-  vistoria:
+  mabillon:
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -14,8 +14,8 @@
         run: |
           go run ./examples/signature
           go run ./examples/tagged
-      - uses: arthurhrc/vistoria@main # troque pela tag quando houver uma
+      - uses: arthurhrc/mabillon@main # troque pela tag quando houver uma
         with:
           promessas: |
             signature.pdf: assinatura, texto, fontes
-            tagged.pdf: texto, fontes
+            tagged.pdf: pdfua-1, texto, fontes

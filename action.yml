@@ -1,4 +1,4 @@
-name: Vistoria de PDF
+name: Mabillon PDF
 description: Confere se os PDFs cumprem o que prometem, de assinatura digital a PDF/A e PDF/UA
 author: Arthur Carvalho
 branding:
@@ -22,7 +22,7 @@ inputs:
 outputs:
   resumo:
     description: Caminho do resultado em Markdown
-    value: ${{ steps.vistoria.outputs.resumo }}
+    value: ${{ steps.mabillon.outputs.resumo }}
 
 runs:
   using: composite
@@ -36,20 +36,20 @@ runs:
     - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       if: contains(inputs.promessas, 'pdfa-') || contains(inputs.promessas, 'pdfua-')
       with:
-        path: ~/.cache/vistoria
-        key: vistoria-verapdf-1.30.4
+        path: ~/.cache/mabillon
+        key: mabillon-verapdf-1.30.4
 
-    - id: vistoria
+    - id: mabillon
       shell: bash
       env:
         PYTHON: ${{ steps.python.outputs.python-path }}
-        VISTORIA_ACTION: '1'
-        VISTORIA_PROMESSAS: ${{ inputs.promessas }}
-        VISTORIA_RAIZES: ${{ inputs.raizes }}
-        VISTORIA_COMENTAR: ${{ inputs.comentar }}
+        MABILLON_ACTION: '1'
+        MABILLON_PROMESSAS: ${{ inputs.promessas }}
+        MABILLON_RAIZES: ${{ inputs.raizes }}
+        MABILLON_COMENTAR: ${{ inputs.comentar }}
         GITHUB_TOKEN: ${{ inputs.token }}
       run: |
-        pasta=$(mktemp -d "${RUNNER_TEMP//\\//}/vistoria-XXXXXX")
+        pasta=$(mktemp -d "${RUNNER_TEMP//\\//}/mabillon-XXXXXX")
         "$PYTHON" -I -m venv "$pasta/venv"
         python="$pasta/venv/bin/python"
         [ -x "$python" ] || python="$pasta/venv/Scripts/python.exe"
@@ -57,4 +57,4 @@ runs:
           --require-hashes -r "$GITHUB_ACTION_PATH/requirements.txt" || exit 2
         echo "resumo=$pasta/resumo.md" >> "$GITHUB_OUTPUT"
         # -P deixa a pasta do PR fora dos imports: um json.py no repositório não é executado
-        PYTHONPATH="$GITHUB_ACTION_PATH" "$python" -P -m vistoria --resumo "$pasta/resumo.md"
+        PYTHONPATH="$GITHUB_ACTION_PATH" "$python" -P -m mabillon --resumo "$pasta/resumo.md"

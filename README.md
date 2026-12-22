@@ -1,11 +1,11 @@
-# Vistoria
+# Mabillon
 
 Confere, a cada PR, se os seus PDFs cumprem o que prometem.
 
-Você diz quais arquivos e o que cada um promete: assinatura válida, PDF/A, PDF/UA, texto, fontes embutidas. A Vistoria confere com ferramentas que não são as que geraram o arquivo. Quando a promessa não se sustenta, ela reprova e explica a causa.
+Você diz quais arquivos e o que cada um promete: assinatura válida, PDF/A, PDF/UA, texto, fontes embutidas. O Mabillon confere com ferramentas que não são as que geraram o arquivo. Quando a promessa não se sustenta, ela reprova e explica a causa.
 
 ```
-$ vistoria "exemplos/pdf/hash-duplo.pdf: assinatura" "exemplos/pdf/delimitadores.pdf: assinatura"
+$ mabillon "exemplos/pdf/hash-duplo.pdf: assinatura" "exemplos/pdf/delimitadores.pdf: assinatura"
 2 arquivo(s), 2 reprovado(s)
 
 reprovado  exemplos/pdf/hash-duplo.pdf
@@ -23,6 +23,12 @@ reprovado  exemplos/pdf/delimitadores.pdf
 
 Os dois defeitos são reais. A [Kardec](https://github.com/arthurhrc/kardec), minha biblioteca de PDF em Go, assinava com os dois ao mesmo tempo na versão 1.0.0, e os testes dela passavam. Só apareceu quando outra ferramenta abriu o arquivo.
 
+## Por que Mabillon
+
+Jean Mabillon (1632-1707) foi um monge beneditino francês. Em 1675, o jesuíta Daniel van Papenbroeck pôs em dúvida documentos antigos guardados na abadia de Saint-Denis. Mabillon respondeu em 1681 com *De re diplomatica*, que mostrava como separar um documento autêntico de um falso examinando o próprio documento: as características físicas, a escrita, o estilo, os selos e as assinaturas. O livro é considerado a base da diplomática, o estudo da autenticidade de documentos.
+
+A ferramenta faz o equivalente com PDFs: não aceita a palavra de quem gerou o arquivo, examina o que está dentro dele. O nome é uma homenagem a esse método.
+
 ## No GitHub
 
 ```yaml
@@ -36,7 +42,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: make contratos # o que gera os seus PDFs
-      - uses: arthurhrc/vistoria@main
+      - uses: arthurhrc/mabillon@main
         with:
           comentar: true
           promessas: |
@@ -71,11 +77,11 @@ Um arquivo que casa com vários padrões soma as promessas. Um padrão que não 
 Precisa de Python 3.11 ou mais novo, e de Java 8 ou mais novo para PDF/A e PDF/UA.
 
 ```sh
-git clone https://github.com/arthurhrc/vistoria
-cd vistoria
+git clone https://github.com/arthurhrc/mabillon
+cd mabillon
 pip install -e ".[dev]"
 python exemplos/gerar.py
-vistoria "exemplos/pdf/*.pdf: assinatura"
+mabillon "exemplos/pdf/*.pdf: assinatura"
 ```
 
 O código de saída é 0 se tudo passou, 1 se algo reprovou e 2 se a verificação não pôde ser feita.

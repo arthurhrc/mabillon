@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vistoria"
+version = "0.1.0"
+description = "Confere se um PDF cumpre o que promete: assinatura, PDF/A, PDF/UA, texto e fontes"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Arthur Carvalho" }]
+requires-python = ">=3.11"
+dependencies = ["pyhanko==0.38.2", "pypdf==7.4.2"]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0", "reportlab==5.2.0"]
+
+[project.scripts]
+vistoria = "vistoria.__main__:main"
+
+[tool.setuptools]
+packages = ["vistoria"]
+
+[tool.pytest.ini_options]
+testpaths = ["testes"]

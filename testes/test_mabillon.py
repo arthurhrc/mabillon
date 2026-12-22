@@ -17,9 +17,9 @@ RAIZ = Path(__file__).parent.parent
 sys.path.insert(0, str(RAIZ / "exemplos"))
 
 import gerar  # noqa: E402
-from vistoria import comentario, relato, verapdf  # noqa: E402
-from vistoria.__main__ import vistoriar  # noqa: E402
-from vistoria.promessas import ErroDeUso, Problema, Resultado, achar, ler  # noqa: E402
+from mabillon import comentario, relato, verapdf  # noqa: E402
+from mabillon.__main__ import conferir  # noqa: E402
+from mabillon.promessas import ErroDeUso, Problema, Resultado, achar, ler  # noqa: E402
 
 com_java = pytest.mark.skipif(
     not shutil.which("java") and not os.environ.get("CI"), reason="precisa de Java"
@@ -39,7 +39,7 @@ def assinante():
 
 
 def problemas(caminho, promessa, raizes=()):
-    (resultado,) = vistoriar(f"{caminho}: {promessa}", [str(r) for r in raizes])
+    (resultado,) = conferir(f"{caminho}: {promessa}", [str(r) for r in raizes])
     return resultado.promessas[promessa]
 
 
@@ -100,7 +100,7 @@ def test_raiz_errada(pdfs, tmp_path):
     outra = tmp_path / "outra.pem"
     outra.write_bytes(gerar.certificado("Outra raiz")[1].public_bytes(Encoding.PEM))
     (p,) = problemas(pdfs / "valido.pdf", "assinatura-confiavel", [outra])
-    assert "Raiz de teste da Vistoria" in p.causa
+    assert "Raiz de teste do Mabillon" in p.causa
 
 
 def test_cadeia_boa_nao_salva_assinatura_quebrada(pdfs):
@@ -109,7 +109,7 @@ def test_cadeia_boa_nao_salva_assinatura_quebrada(pdfs):
 
 def test_confiavel_exige_raiz(pdfs):
     with pytest.raises(ErroDeUso, match="raizes"):
-        vistoriar(f"{pdfs}/valido.pdf: assinatura-confiavel")
+        conferir(f"{pdfs}/valido.pdf: assinatura-confiavel")
 
 
 def test_estrutura(pdfs, tmp_path):
@@ -134,7 +134,7 @@ def test_estrutura(pdfs, tmp_path):
 
 @com_java
 def test_verapdf(pdfs):
-    resultados = {Path(r.arquivo).name: r.promessas for r in vistoriar(
+    resultados = {Path(r.arquivo).name: r.promessas for r in conferir(
         f"{pdfs}/valido.pdf: pdfa-2b, pdfa-1b\n"
         f"{pdfs}/falso-pdfa.pdf: pdfa-2b\n"
         f"{pdfs}/acessivel.pdf: pdfua-1, pdfa-2b"
@@ -157,7 +157,7 @@ def test_verapdf_sem_veredito_reprova(pdfs, tmp_path):
 
 
 def test_checksum_errado_nao_roda(tmp_path, monkeypatch):
-    monkeypatch.setenv("VISTORIA_CACHE", str(tmp_path / "cache"))
+    monkeypatch.setenv("MABILLON_CACHE", str(tmp_path / "cache"))
     monkeypatch.setattr(verapdf.urllib.request, "urlopen", lambda *a, **k: io.BytesIO(b"trocado"))
     with pytest.raises(ErroDeUso, match="checksum"):
         verapdf._instalar("java")
@@ -177,7 +177,7 @@ def test_ler_e_achar(pdfs):
 
 
 def test_padrao_vazio_reprova():
-    (resultado,) = vistoriar("nada/*.pdf: texto")
+    (resultado,) = conferir("nada/*.pdf: texto")
     assert not resultado.passou
 
 
@@ -191,9 +191,9 @@ def test_nome_de_arquivo_nao_vira_marcacao():
 
 def test_codigos_de_saida(pdfs):
     def rodar(*argumentos):
-        ambiente = {k: v for k, v in os.environ.items() if k != "VISTORIA_ACTION"}
+        ambiente = {k: v for k, v in os.environ.items() if k != "MABILLON_ACTION"}
         return subprocess.run(
-            [sys.executable, "-m", "vistoria", *argumentos], cwd=RAIZ, env=ambiente, capture_output=True
+            [sys.executable, "-m", "mabillon", *argumentos], cwd=RAIZ, env=ambiente, capture_output=True
         ).returncode
 
     assert rodar(f"{pdfs}/valido.pdf: assinatura") == 0
@@ -202,7 +202,7 @@ def test_codigos_de_saida(pdfs):
 
 
 def test_comentario_unico(tmp_path, monkeypatch):
-    comentarios = [{"id": 1, "user": {"type": "User"}, "body": "<!-- vistoria ci / pdf -->"}]
+    comentarios = [{"id": 1, "user": {"type": "User"}, "body": "<!-- mabillon ci / pdf -->"}]
 
     class Api(BaseHTTPRequestHandler):
         def responder(self):

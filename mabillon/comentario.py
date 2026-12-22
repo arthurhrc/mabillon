@@ -1,4 +1,4 @@
-"""Mantém um único comentário da Vistoria no PR, atualizado a cada execução."""
+"""Mantém um único comentário do Mabillon no PR, atualizado a cada execução."""
 
 import json
 import os
@@ -14,7 +14,7 @@ def publicar(texto: str) -> str | None:
             numero = json.load(arquivo).get("pull_request", {}).get("number")
         if not numero:
             return None
-        marca = f"<!-- vistoria {os.environ['GITHUB_WORKFLOW']} / {os.environ['GITHUB_JOB']} -->"
+        marca = f"<!-- mabillon {os.environ['GITHUB_WORKFLOW']} / {os.environ['GITHUB_JOB']} -->"
         if len(texto) > LIMITE:
             texto = texto[:LIMITE].rpartition("\n")[0] + "\n\nResumo cortado. O completo está na execução."
         corpo = {"body": f"{marca}\n{texto}"}

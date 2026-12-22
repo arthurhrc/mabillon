@@ -41,7 +41,7 @@ def _md(texto: str) -> str:
 def markdown(resultados: list[Resultado]) -> str:
     aprovado = all(r.passou for r in resultados)
     linhas = [
-        f"### Vistoria: {'todas as promessas se sustentam' if aprovado else 'há promessa que não se sustenta'}",
+        f"### Mabillon: {'todas as promessas se sustentam' if aprovado else 'há promessa que não se sustenta'}",
         "", _contagem(resultados), "",
     ]
     for r in (r for r in resultados if not r.passou):
@@ -71,7 +71,7 @@ def anotacoes(resultados: list[Resultado]) -> str:
         return valor(texto).replace(":", "%3A").replace(",", "%2C")
 
     return "\n".join(
-        f"::error file={campo(r.arquivo)},title={campo('Vistoria: ' + nome)}::"
+        f"::error file={campo(r.arquivo)},title={campo('Mabillon: ' + nome)}::"
         + valor(p.resumo + (f". Causa: {p.causa}" if p.causa else ""))
         for r in resultados for nome, problemas in r.promessas.items() for p in problemas
     )

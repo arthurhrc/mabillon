@@ -9,7 +9,7 @@ from . import assinatura, comentario, estrutura, relato, verapdf
 from .promessas import ASSINATURA, PERFIS, ErroDeUso, Problema, Resultado, achar, ler
 
 
-def vistoriar(texto: str, raizes: list[str] = ()) -> list[Resultado]:
+def conferir(texto: str, raizes: list[str] = ()) -> list[Resultado]:
     lidas = ler(texto)
     if any("assinatura-confiavel" in nomes for _, nomes in lidas) and not raizes:
         raise ErroDeUso("assinatura-confiavel precisa de pelo menos um certificado em raizes")
@@ -44,7 +44,7 @@ def main() -> int:
     for saida in (sys.stdout, sys.stderr):
         saida.reconfigure(encoding="utf-8")
     opcoes = argparse.ArgumentParser(
-        prog="vistoria", description="Confere se um PDF cumpre o que promete."
+        prog="mabillon", description="Confere se um PDF cumpre o que promete."
     )
     opcoes.add_argument("promessas", nargs="*", help='"pasta/*.pdf: assinatura, pdfa-2b"')
     opcoes.add_argument("--raizes", nargs="+", default=[], metavar="PEM",
@@ -52,15 +52,15 @@ def main() -> int:
     opcoes.add_argument("--resumo", metavar="ARQUIVO", help="grava o resultado em Markdown")
     argumentos = opcoes.parse_args()
 
-    na_action = os.environ.get("VISTORIA_ACTION") == "1"
+    na_action = os.environ.get("MABILLON_ACTION") == "1"
     texto, raizes = "\n".join(argumentos.promessas), argumentos.raizes
     if na_action:
-        texto = os.environ.get("VISTORIA_PROMESSAS", "")
-        raizes = [r.strip() for r in os.environ.get("VISTORIA_RAIZES", "").splitlines() if r.strip()]
+        texto = os.environ.get("MABILLON_PROMESSAS", "")
+        raizes = [r.strip() for r in os.environ.get("MABILLON_RAIZES", "").splitlines() if r.strip()]
     try:
-        resultados = vistoriar(texto, raizes)
+        resultados = conferir(texto, raizes)
     except ErroDeUso as erro:
-        print(f"::error title=Vistoria::{erro}" if na_action else f"erro: {erro}",
+        print(f"::error title=Mabillon::{erro}" if na_action else f"erro: {erro}",
               file=sys.stdout if na_action else sys.stderr)
         return 2
 
@@ -72,10 +72,10 @@ def main() -> int:
         print(relato.anotacoes(resultados))
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as arquivo:
             arquivo.write(resumo)
-        if os.environ.get("VISTORIA_COMENTAR") == "true":
+        if os.environ.get("MABILLON_COMENTAR") == "true":
             aviso = comentario.publicar(resumo)
             if aviso:
-                print(f"::warning title=Vistoria::{aviso}")
+                print(f"::warning title=Mabillon::{aviso}")
     return 0 if all(r.passou for r in resultados) else 1
 
 

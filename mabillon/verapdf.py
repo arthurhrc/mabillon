@@ -50,7 +50,7 @@ def verificar(pedidos: dict[str, list[str]]) -> dict[str, dict[str, list[Problem
 
 
 def _rodar(java: str, jar: Path, promessa: str, arquivos: list[str]) -> list[list[Problema]]:
-    with tempfile.TemporaryDirectory(prefix="vistoria-") as pasta:
+    with tempfile.TemporaryDirectory(prefix="mabillon-") as pasta:
         # nomes simples evitam problemas de acento entre Java e o terminal
         copias = []
         for numero, arquivo in enumerate(arquivos):
@@ -95,7 +95,7 @@ def _java() -> str:
 
 
 def _instalar(java: str) -> Path:
-    base = Path(os.environ.get("VISTORIA_CACHE") or Path.home() / ".cache" / "vistoria")
+    base = Path(os.environ.get("MABILLON_CACHE") or Path.home() / ".cache" / "mabillon")
     jar = base / f"verapdf-{VERSAO}.jar"
     if jar.is_file() and _sha256(jar.read_bytes()) == SHA256_JAR:
         return jar

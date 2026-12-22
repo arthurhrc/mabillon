@@ -1,0 +1,60 @@
+name: Vistoria de PDF
+description: Confere se os PDFs cumprem o que prometem, de assinatura digital a PDF/A e PDF/UA
+author: Arthur Carvalho
+branding:
+  icon: check-square
+  color: green
+
+inputs:
+  promessas:
+    description: 'Uma por linha: "dist/*.pdf: assinatura, pdfa-2b, texto, fontes"'
+    required: true
+  raizes:
+    description: Certificados raiz (PEM ou DER) aceitos em assinatura-confiavel, um caminho por linha
+    default: ''
+  comentar:
+    description: 'Mantém um comentário no PR com o resultado. Precisa de "pull-requests: write"'
+    default: 'false'
+  token:
+    description: Token usado para comentar
+    default: ${{ github.token }}
+
+outputs:
+  resumo:
+    description: Caminho do resultado em Markdown
+    value: ${{ steps.vistoria.outputs.resumo }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      id: python
+      with:
+        python-version: '3.12'
+        update-environment: false
+
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      if: contains(inputs.promessas, 'pdfa-') || contains(inputs.promessas, 'pdfua-')
+      with:
+        path: ~/.cache/vistoria
+        key: vistoria-verapdf-1.30.4
+
+    - id: vistoria
+      shell: bash
+      env:
+        PYTHON: ${{ steps.python.outputs.python-path }}
+        VISTORIA_ACTION: '1'
+        VISTORIA_PROMESSAS: ${{ inputs.promessas }}
+        VISTORIA_RAIZES: ${{ inputs.raizes }}
+        VISTORIA_COMENTAR: ${{ inputs.comentar }}
+        GITHUB_TOKEN: ${{ inputs.token }}
+      run: |
+        pasta=$(mktemp -d "${RUNNER_TEMP//\\//}/vistoria-XXXXXX")
+        "$PYTHON" -I -m venv "$pasta/venv"
+        python="$pasta/venv/bin/python"
+        [ -x "$python" ] || python="$pasta/venv/Scripts/python.exe"
+        "$python" -I -m pip install --quiet --disable-pip-version-check --only-binary :all: \
+          --require-hashes -r "$GITHUB_ACTION_PATH/requirements.txt" || exit 2
+        echo "resumo=$pasta/resumo.md" >> "$GITHUB_OUTPUT"
+        # -P deixa a pasta do PR fora dos imports: um json.py no repositório não é executado
+        PYTHONPATH="$GITHUB_ACTION_PATH" "$python" -P -m vistoria --resumo "$pasta/resumo.md"

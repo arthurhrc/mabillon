@@ -1,0 +1,73 @@
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  teste:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.11', '3.14']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: '${{ matrix.python }}' }
+      - run: pip install --require-hashes -r testes/requirements.txt
+      - run: python -m pytest -q
+
+  # a action roda sobre os exemplos: os bons têm de passar e cada ruim tem de reprovar
+  autoteste:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+      pull-requests: write
+    defaults:
+      run: { shell: bash }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: '3.12' }
+      - run: pip install --require-hashes -r testes/requirements.txt
+      - run: python exemplos/gerar.py
+
+      - name: os bons passam
+        uses: ./
+        with:
+          raizes: exemplos/pdf/raiz.pem
+          promessas: |
+            exemplos/pdf/valido.pdf: assinatura-confiavel, pdfa-2b, texto, fontes
+            exemplos/pdf/acessivel.pdf: pdfua-1, texto, fontes
+
+      - name: os ruins reprovam
+        id: ruins
+        continue-on-error: true
+        uses: ./
+        with:
+          comentar: ${{ matrix.os == 'ubuntu-latest' }}
+          promessas: |
+            exemplos/pdf/hash-duplo.pdf: assinatura
+            exemplos/pdf/delimitadores.pdf: assinatura
+            exemplos/pdf/alterado.pdf: assinatura
+            exemplos/pdf/falso-pdfa.pdf: pdfa-2b
+            exemplos/pdf/sem-texto.pdf: texto
+
+      - name: confere o motivo de cada reprovação
+        env:
+          DESFECHO: ${{ steps.ruins.outcome }}
+          RESUMO: ${{ steps.ruins.outputs.resumo }}
+        run: |
+          test "$DESFECHO" = failure
+          for motivo in \
+            '5 arquivo(s), 5 reprovado(s)' \
+            'O hash foi calculado duas vezes' \
+            'O /ByteRange inclui os sinais' \
+            'o arquivo foi alterado depois de assinado' \
+            'uma fonte usada no texto não está dentro do arquivo' \
+            'não há texto para copiar'
+          do grep -qF "$motivo" "$RESUMO" || { echo "faltou: $motivo"; exit 1; }; done

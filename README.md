@@ -1,5 +1,7 @@
 # Mabillon
 
+*A GitHub Action that checks whether your PDFs keep their promises: valid digital signature, PDF/A, PDF/UA, extractable text, embedded fonts. It uses pyHanko and veraPDF, not the software that made the file, and explains each failure in plain Portuguese. [Read this in English](README.en.md).*
+
 Confere, a cada PR, se os seus PDFs cumprem o que prometem.
 
 Você diz quais arquivos e o que cada um promete: assinatura válida, PDF/A, PDF/UA, texto, fontes embutidas. O Mabillon confere com ferramentas que não são as que geraram o arquivo. Quando a promessa não se sustenta, ele reprova e explica a causa.
@@ -42,7 +44,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: make contratos # o que gera os seus PDFs
-      - uses: arthurhrc/mabillon@main
+      - uses: arthurhrc/mabillon@v1
         with:
           comentar: true
           promessas: |
@@ -50,13 +52,22 @@ jobs:
             dist/**/*.pdf: texto, fontes
 ```
 
+`v1` acompanha a versão 1 mais recente. Se ela ainda não aparecer nas [tags](https://github.com/arthurhrc/mabillon/tags), a versão 1.0.0 não saiu: use `@main`.
+
 O resultado aparece no resumo da execução, em anotações e, com `comentar: true`, em um comentário do PR que é atualizado a cada execução. Em PR vindo de fork o GitHub não deixa comentar; o veredito continua valendo.
 
-| Entrada | Para que serve |
+| Entrada | Para que serve | Padrão |
+|---|---|---|
+| `promessas` | uma linha por padrão: `padrão: promessa, promessa` | obrigatória |
+| `raizes` | certificados raiz para `assinatura-confiavel`, um caminho por linha | vazio |
+| `comentar` | `true` mantém um comentário no PR | `false` |
+| `token` | token usado para comentar | o do próprio job |
+
+| Saída | O que traz |
 |---|---|
-| `promessas` | uma linha por padrão: `padrão: promessa, promessa` |
-| `raizes` | certificados raiz para `assinatura-confiavel`, um caminho por linha |
-| `comentar` | `true` mantém um comentário no PR |
+| `resumo` | caminho do resultado em Markdown, também quando reprova |
+
+O passo falha quando alguma promessa não se sustenta. PDF/A e PDF/UA precisam de Java, que já vem nas máquinas do GitHub.
 
 ## Promessas
 

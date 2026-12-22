@@ -14,7 +14,7 @@
         run: |
           go run ./examples/signature
           go run ./examples/tagged
-      - uses: arthurhrc/mabillon@main # troque pela tag quando houver uma
+      - uses: arthurhrc/mabillon@main # troque por @v1 depois que a versão 1.0.0 sair
         with:
           promessas: |
             signature.pdf: assinatura, texto, fontes

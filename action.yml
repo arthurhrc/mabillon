@@ -1,5 +1,5 @@
 name: Mabillon PDF
-description: Confere se os PDFs cumprem o que prometem, de assinatura digital a PDF/A e PDF/UA
+description: 'Checks that your PDFs keep their promises: signature, PDF/A, PDF/UA, text and fonts. Reports in Portuguese.'
 author: Arthur Carvalho
 branding:
   icon: check-square

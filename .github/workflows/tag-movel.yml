@@ -1,0 +1,24 @@
+name: tag móvel
+# Ao publicar v1.2.3, faz a tag v1 apontar para ela. Quem usa @v1 recebe a versão nova.
+on:
+  release: { types: [published] }
+permissions:
+  contents: write
+concurrency: tag-movel
+jobs:
+  mover:
+    if: ${{ !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0 }
+      - shell: bash
+        env:
+          VERSAO: ${{ github.event.release.tag_name }}
+        run: |
+          [[ "$VERSAO" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "$VERSAO não é vX.Y.Z"; exit 0; }
+          maior="${VERSAO%%.*}"
+          # uma versão mais antiga publicada depois não pode puxar a tag para trás
+          ultima=$(git tag -l "$maior.*.*" | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+          [ "$VERSAO" = "$ultima" ] || { echo "$maior continua em $ultima"; exit 0; }
+          git push --force origin "refs/tags/$VERSAO^{commit}:refs/tags/$maior"
